@@ -1,5 +1,6 @@
 #include "bench.h"
 #include "lockbased_lifo.h"
+#include "lockbased_fifo.h"
 
 /* Add other queue implementations here */
 int main(int argc, char **argv) {
@@ -10,6 +11,7 @@ int main(int argc, char **argv) {
 
     printf("Dummy Queue Time: %f\n", d_res->operation_throughput);
 	return 0; */
+    // Question-5.1
     lifo_stack *st = lifo_create();
     if(st==NULL){
         fprintf(stderr, "Stack creation failure detected\n");
@@ -23,5 +25,19 @@ int main(int argc, char **argv) {
 
     lifo_destroy(st);
     free(st_res);
+    //Question-5.2
+    fifo_queue *q = fifo_create();
+    if(q==NULL){
+        fprintf(stderr, "Queue creation failure detected\n");
+        return 1;
+    }
+    bm_register_object_api(fifo_enqueue,fifo_dequeue);
+    bm_results *q_res = bm_run_benchmark(16, 100000000, q);
+
+    printf("Lock-based FIFO Queue throughput is = %f\n", q_res->operation_throughput);
+
+    fifo_destroy(q);
+    free(q_res);
+    
     return 0;
 }

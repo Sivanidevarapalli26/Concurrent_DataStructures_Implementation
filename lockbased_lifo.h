@@ -1,4 +1,4 @@
-/* Implementing Lock-based LIFO stack using a single pthread    _mutex.
+/* Implementing Lock-based LIFO stack
  * Thread-safe push/pop with heap-allocated nodes. */
 #include <stdbool.h>
 #include <stdlib.h>
