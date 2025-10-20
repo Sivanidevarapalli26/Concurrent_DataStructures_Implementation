@@ -1,6 +1,8 @@
 #include "bench.h"
 #include "lockbased_lifo.h"
 #include "lockbased_fifo.h"
+#include "lockfree_lifo_EBR.h"
+#include "lockfree_fifo_EBR.h"
 
 /* Add other queue implementations here */
 int main(int argc, char **argv) {
@@ -11,6 +13,7 @@ int main(int argc, char **argv) {
 
     printf("Dummy Queue Time: %f\n", d_res->operation_throughput);
 	return 0; */
+
     // Question-5.1
     lifo_stack *st = lifo_create();
     if(st==NULL){
@@ -25,6 +28,7 @@ int main(int argc, char **argv) {
 
     lifo_destroy(st);
     free(st_res);
+
     //Question-5.2
     fifo_queue *q = fifo_create();
     if(q==NULL){
@@ -38,6 +42,38 @@ int main(int argc, char **argv) {
 
     fifo_destroy(q);
     free(q_res);
+
+    //Question-5.3
+    ebr_stack *stk = ebr_lifo_create();
+    if (stk==NULL){
+        fprintf(stderr, "Lock-free LIFO stack(EBR) creation failure detected\n");
+        return 1;
+    }
+    bm_register_object_api(ebr_lifo_push, ebr_lifo_pop);
+
+    bm_results *ebr_st_res = bm_run_benchmark(16, 100000000, stk);
+
+    if (ebr_st_res) {
+        printf("Lock-free LIFO stack(EBR) Throughput is =  %f\n",
+               ebr_st_res->operation_throughput);
+        free(ebr_st_res);
+    }
+    ebr_lifo_destroy(stk);
     
+    //Question-5.4
+    ebr_queue *ebr_q = ebr_fifo_create();
+    if (ebr_q==NULL) { 
+        fprintf(stderr, "Lock-free FIFO queue(EBR) creation failure detected\n"); 
+        return 1; 
+    }
+    bm_register_object_api(ebr_fifo_enqueue, ebr_fifo_dequeue);
+
+    bm_results *ebr_q_res = bm_run_benchmark(16, 100000000, ebr_q);
+
+    printf("Lock-free FIFO queue(EBR) Throughput is = %f\n",
+           ebr_q_res->operation_throughput);
+    ebr_fifo_destroy(ebr_q);
+    free(ebr_q_res);
+
     return 0;
 }
